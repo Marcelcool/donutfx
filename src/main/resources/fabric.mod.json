@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "donutfx",
+  "version": "1.0.0",
+  "name": "Donut Pay FX",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.donutfx.DonutFx"] },
+  "depends": { "minecraft": "~26.3", "fabric-api": "*", "fabricloader": ">=0.19.5" }
+}
