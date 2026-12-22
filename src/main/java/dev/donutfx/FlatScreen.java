@@ -24,7 +24,7 @@ abstract class FlatScreen extends Screen {
     void drawButtons(GuiGraphicsExtractor g, int mx, int my) {
         for (Btn b : buttons) {
             boolean hover = mx >= b.x && mx < b.x + b.w && my >= b.y && my < b.y + 18;
-            Ui.box(g, b.x, b.y, b.w, 18, b.active ? Ui.theme().accent : Ui.theme().card);
+            Ui.box(g, b.x, b.y, b.w, 18, b.active ? Ui.theme().accent() : Ui.theme().card());
             if (hover) Ui.box(g, b.x, b.y, b.w, 18, 0x22FFFFFF);
             g.text(font, b.label, b.x + (b.w - font.width(b.label)) / 2, b.y + 5, 0xFFFFFFFF);
         }
