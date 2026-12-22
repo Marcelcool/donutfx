@@ -119,10 +119,15 @@ public final class Ui {
         Font font = Minecraft.getInstance().font;
         long left = Math.max(0, (Data.endsAt - System.currentTimeMillis() + 999) / 1000);
         String title = Data.running() ? Data.item + "  " + left + "s" : "Auction closed";
-        g.text(font, font.plainSubstrByWidth(title, w), x, y, theme().accent2);
+        if (!Data.stack.isEmpty()) g.item(Data.stack, x, y - 4);
+        g.text(font, font.plainSubstrByWidth(title, w - 20), x + 20, y, theme().accent2);
+        var top = Data.bids.entrySet().stream().max(Map.Entry.comparingByValue()).orElse(null);
+        String leader = top == null ? "No bids yet" : (Data.running() ? "Highest: " : "Winner: ")
+            + top.getKey() + "  " + Effects.money(top.getValue());
+        g.text(font, font.plainSubstrByWidth(leader, w), x, y + 14, 0xFFFFE066);
         var sorted = new ArrayList<>(Data.bids.entrySet());
         sorted.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
-        int rank = 1, line = y + 14;
+        int rank = 1, line = y + 28;
         for (var e : sorted) {
             if (line > y + h - 9) break;
             g.text(font, rank++ + ". " + e.getKey(), x, line, 0xFFFFFFFF);

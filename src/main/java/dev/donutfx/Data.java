@@ -10,6 +10,7 @@ public final class Data {
     static final Map<String, Double> bids = new LinkedHashMap<>();
     static String item = "";
     static long endsAt;
+    static net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("donutfx-history.txt");
 
     static void load() {

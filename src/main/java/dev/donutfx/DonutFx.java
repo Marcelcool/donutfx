@@ -34,6 +34,7 @@ public class DonutFx implements ClientModInitializer {
         Data.load();
         Ui.load();
         Keys.register();
+        ClientTickEvents.END_CLIENT_TICK.register(Floating::tick);
         ClientTickEvents.END_CLIENT_TICK.register(Keys::tick);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Wait until the chat box has closed before opening the menu.

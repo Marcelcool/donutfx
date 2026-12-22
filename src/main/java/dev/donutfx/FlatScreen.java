@@ -12,7 +12,7 @@ abstract class FlatScreen extends Screen {
     private record Btn(String label, int x, int y, int w, boolean active, Runnable action) {}
     private final List<Btn> buttons = new ArrayList<>();
 
-    FlatScreen() { super(Component.literal("Donut Pay FX")); }
+    FlatScreen() { super(Component.literal("Marcels Donut Utilities")); }
 
     void button(String label, int x, int y, int w, boolean active, Runnable action) {
         buttons.add(new Btn(label, x, y, w, active, action));
