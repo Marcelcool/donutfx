@@ -90,19 +90,45 @@ public final class Effects {
 
     private static void blackHole(GuiGraphicsExtractor ctx, int cx, int cy, float t) {
         if (!boomed) { boomed = true; sound(SoundEvents.ENDER_DRAGON_GROWL); }
-        float grow = Math.min(1, t * 3) * Math.min(1, (1 - t) * 5);
-        ctx.fill(0, 0, cx * 2, cy * 2, argb(0.7f * grow, 0x05000F));
-        int rad = (int) (Math.min(cx, cy) / 4 * grow);
+        float grow = Math.min(1, t * 3) * Math.min(1, (1 - t) * 7);
+        ctx.fill(0, 0, cx * 2, cy * 2, argb(0.85f * grow, 0x030008));
+        int rad = Math.max(1, (int) (Math.min(cx, cy) / 4f * grow));
         Random r = new Random(9);
-        for (int i = 0; i < 500; i++) { // matter spiralling inward
-            double fall = (r.nextDouble() + t * 1.5) % 1;
-            double d = rad + (1 - fall) * cx;
-            double a = r.nextDouble() * Math.PI * 2 + fall * 7 + t * 6;
-            int color = i % 3 == 0 ? 0xFFFFFF : i % 3 == 1 ? 0xFF9030 : 0xA060FF;
-            dot(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.55, 2, argb(grow * (float) fall, color));
+        for (int i = 0; i < 220; i++) { // stars being stretched and swallowed
+            double fall = (r.nextDouble() + t * 1.3) % 1, a = r.nextDouble() * Math.PI * 2 + fall * fall * 3;
+            double d = rad * 1.3 + (1 - fall) * (1 - fall) * cx * 1.3;
+            for (int k = 0; k < 4; k++)
+                dot(ctx, cx + Math.cos(a - k * 0.03) * (d + k * fall * 5), cy + Math.sin(a - k * 0.03) * (d + k * fall * 5),
+                    1, argb(grow * (float) fall / (k + 1), 0xBFD8FF));
         }
-        circle(ctx, cx, cy, rad + 3, argb(grow, 0xFFA040));
+        for (int i = 14; i > 0; i--) circle(ctx, cx, cy, rad + i * 2, argb(0.05f * grow, 0xFF7A20));
+        disk(ctx, cx, cy, rad, t, grow, false); // far side
+        for (int i = 0; i < 260; i++) { // light from the far side bent over and under
+            double a = i * Math.PI / 130;
+            for (int k = 0; k < 7; k++) {
+                double d = rad + 3 + k * (Math.sin(a) < 0 ? 2.2 : 0.8);
+                dot(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2,
+                    argb(grow * (1 - k / 7f) * 0.8f, k < 2 ? 0xFFF4D0 : k < 4 ? 0xFFA030 : 0xC0401A));
+            }
+        }
+        circle(ctx, cx, cy, rad + 2, argb(grow, 0xFFE8B0)); // photon ring
         circle(ctx, cx, cy, rad, 0xFF000000);
+        disk(ctx, cx, cy, rad, t, grow, true); // near side crosses in front
+        if (t > 0.86f) ctx.fill(0, 0, cx * 2, cy * 2, argb(1 - Math.abs(t - 0.93f) / 0.07f, 0xFFFFFF));
+    }
+
+    private static void disk(GuiGraphicsExtractor ctx, int cx, int cy, int rad, float t, float grow, boolean front) {
+        Random r = new Random(21);
+        for (int i = 0; i < 1400; i++) {
+            double depth = r.nextDouble(), d = rad * (1.35 + depth * depth * 2.2);
+            double a = r.nextDouble() * Math.PI * 2 + t * 22 / (1 + depth * 3);
+            if ((Math.sin(a) > 0) != front) continue;
+            int color = depth < 0.2 ? 0xFFF8E0 : depth < 0.45 ? 0xFFC050 : depth < 0.7 ? 0xFF7018 : 0x902878;
+            float light = (float) (0.65 - 0.35 * Math.cos(a)) * grow; // one side is brighter
+            for (int k = 0; k < 3; k++)
+                dot(ctx, cx + Math.cos(a - k * 0.05) * d, cy + Math.sin(a - k * 0.05) * d * 0.22, 2,
+                    argb(light / (k * 0.7f + 1), color));
+        }
     }
 
     /** Shaded, spinning planet with continents, ice caps, atmosphere and growing cracks. */

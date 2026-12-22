@@ -1,5 +1,6 @@
 package dev.donutfx;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -33,7 +34,7 @@ abstract class FlatScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
         for (Btn b : new ArrayList<>(buttons))
-            if (e.button() == 0 && e.x() >= b.x && e.x() < b.x + b.w && e.y() >= b.y && e.y() < b.y + 18) {
+            if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && e.x() >= b.x && e.x() < b.x + b.w && e.y() >= b.y && e.y() < b.y + 18) {
                 b.action.run();
                 return true;
             }
