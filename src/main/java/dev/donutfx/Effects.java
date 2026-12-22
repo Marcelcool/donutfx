@@ -48,7 +48,7 @@ public final class Effects {
     }
 
     private static void fireworks(GuiGraphicsExtractor ctx, int w, int h, float t) {
-        int[] colors = {0xFF4060, 0x40E0FF, 0xFFD030, 0x80FF60, 0xD070FF};
+        int[] colors = {Ui.theme().accent() & 0xFFFFFF, Ui.theme().accent2() & 0xFFFFFF, 0xFFD030, 0xFFFFFF, 0x40E0FF};
         for (int f = 0; f < 7; f++) {
             float p = (t - f * 0.1f) / 0.4f;
             if (p < 0 || p > 1) continue;

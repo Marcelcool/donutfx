@@ -32,6 +32,7 @@ public class DonutFx implements ClientModInitializer {
     public void onInitializeClient() {
         load();
         Data.load();
+        Ui.load();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Wait until the chat box has closed before opening the menu.
             if (openMenu && client.gui.screen() == null) {
@@ -42,7 +43,7 @@ public class DonutFx implements ClientModInitializer {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) read(message.getString().replaceAll("§.", "").trim());
         });
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("donutfx", "effects"), (ctx, tick) -> Effects.render(ctx));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("donutfx", "effects"), (ctx, tick) -> { Ui.popouts(ctx); Effects.render(ctx); });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> {
             dispatcher.register(literal("donut").executes(c -> { openMenu = true; return 1; }));
