@@ -42,7 +42,7 @@ public final class Ui {
 
     static void popouts(GuiGraphicsExtractor g) {
         var screen = Minecraft.getInstance().gui.screen();
-        if (screen instanceof Menu || screen instanceof LayoutScreen) return;
+        if (screen instanceof Menu || screen instanceof LayoutScreen || num("hidden", 0) == 1) return;
         for (int i = 0; i < 4; i++) if (popped(i)) popout(g, i);
     }
 
