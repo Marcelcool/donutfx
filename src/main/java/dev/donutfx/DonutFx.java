@@ -2,6 +2,7 @@ package dev.donutfx;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -25,16 +26,26 @@ public class DonutFx implements ClientModInitializer {
     private static final Path SAVE = FabricLoader.getInstance().getConfigDir().resolve("donutfx.txt");
 
     private double received, paid;
+    private boolean openMenu;
 
     @Override
     public void onInitializeClient() {
         load();
+        Data.load();
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Wait until the chat box has closed before opening the menu.
+            if (openMenu && client.gui.screen() == null) {
+                openMenu = false;
+                client.gui.setScreen(new Menu());
+            }
+        });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) read(message.getString().replaceAll("§.", "").trim());
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("donutfx", "effects"), (ctx, tick) -> Effects.render(ctx));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> {
+            dispatcher.register(literal("donut").executes(c -> { openMenu = true; return 1; }));
             dispatcher.register(literal("paytest")
                 .then(argument("amount", StringArgumentType.word()).executes(c -> {
                     String s = StringArgumentType.getString(c, "amount").toUpperCase();
@@ -55,6 +66,7 @@ public class DonutFx implements ClientModInitializer {
                 })
                 .then(literal("reset").executes(c -> {
                     received = paid = 0;
+                    Data.clear();
                     save();
                     c.getSource().sendFeedback(Component.literal("Stats reset"));
                     return 1;
@@ -67,13 +79,17 @@ public class DonutFx implements ClientModInitializer {
         if (m.matches()) {
             double v = value(m.group(2), m.group(3));
             received += v;
+            Data.add(v);
+            Data.bid(m.group(1), v);
             save();
             Effects.play(m.group(1), v);
             return;
         }
         m = SENT.matcher(line);
         if (m.matches()) {
-            paid += value(m.group(2), m.group(3));
+            double v = value(m.group(2), m.group(3));
+            paid += v;
+            Data.add(-v);
             save();
         }
     }

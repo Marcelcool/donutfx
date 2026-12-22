@@ -68,15 +68,17 @@ public final class Effects {
     private static void planet(GuiGraphicsExtractor ctx, int cx, int cy, float t) {
         int rad = Math.min(cx, cy) / 2;
         if (t < 0.4f) {
-            int shake = t > 0.25f ? (int) (Math.sin(t * 900) * 4) : 0;
-            circle(ctx, cx + shake, cy, rad, 0xFF2060C0);
-            circle(ctx, cx + shake - rad / 3, cy - rad / 4, rad / 3, 0xFF30A050);
-            circle(ctx, cx + shake + rad / 3, cy + rad / 3, rad / 4, 0xFF30A050);
+            int shake = t > 0.28f ? (int) (Math.sin(t * 900) * 4) : 0;
+            globe(ctx, cx + shake, cy, rad, t);
             return;
         }
         if (!boomed) { boomed = true; sound(SoundEvents.DRAGON_FIREBALL_EXPLODE); }
         float e = (t - 0.4f) / 0.6f;
         ctx.fill(0, 0, cx * 2, cy * 2, argb(Math.max(0, 0.8f - e * 3), 0xFFFFFF));
+        for (int i = 0; i < 240; i++) { // shockwave ring
+            double a = i * Math.PI / 120, d = rad + e * cx * 1.4;
+            dot(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.35, 3, argb(1 - e, 0xFFE0A0));
+        }
         Random r = new Random(5);
         for (int i = 0; i < 250; i++) {
             double a = r.nextDouble() * Math.PI * 2;
@@ -101,6 +103,28 @@ public final class Effects {
         }
         circle(ctx, cx, cy, rad + 3, argb(grow, 0xFFA040));
         circle(ctx, cx, cy, rad, 0xFF000000);
+    }
+
+    /** Shaded, spinning planet with continents, ice caps, atmosphere and growing cracks. */
+    private static void globe(GuiGraphicsExtractor ctx, int cx, int cy, int r, float t) {
+        for (int i = 8; i > 0; i--) circle(ctx, cx, cy, r + i, argb(0.07f, 0x60B0FF));
+        float crack = Math.max(0, (t - 0.2f) / 0.2f);
+        for (int y = -r; y < r; y += 2) {
+            for (int x = -r; x < r; x += 2) {
+                double nx = (double) x / r, ny = (double) y / r, d = nx * nx + ny * ny;
+                if (d > 1) continue;
+                double nz = Math.sqrt(1 - d);
+                double lon = Math.atan2(nx, nz) + t * 3, lat = Math.asin(ny);
+                double land = Math.sin(lon * 3 + Math.sin(lat * 4)) + Math.sin(lat * 5 + lon * 2)
+                    + 0.5 * Math.sin(lon * 9) * Math.sin(lat * 11);
+                int rgb = Math.abs(ny) > 0.85 ? 0xE8F4FF : land > 0.9 ? 0x8A7A45 : land > 0.3 ? 0x2F9048 : 0x1D5CB8;
+                double light = 0.15 + 0.85 * Math.max(0, -0.5 * nx - 0.5 * ny + 0.7 * nz);
+                if (Math.abs(Math.sin(lon * 5 + Math.sin(lat * 7) * 2)) < crack * 0.2) { rgb = 0xFF7010; light = 1; }
+                int shaded = ((int) (((rgb >> 16) & 255) * light) << 16)
+                    | ((int) (((rgb >> 8) & 255) * light) << 8) | (int) ((rgb & 255) * light);
+                ctx.fill(cx + x, cy + y, cx + x + 2, cy + y + 2, 0xFF000000 | shaded);
+            }
+        }
     }
 
     private static void circle(GuiGraphicsExtractor ctx, int cx, int cy, int r, int color) {
